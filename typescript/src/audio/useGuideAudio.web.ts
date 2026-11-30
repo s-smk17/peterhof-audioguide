@@ -2,27 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 
 import { routePoints } from '../data/route';
+import type { AudioStatus } from './guideAudioState';
+import { GuidePlayback } from './guidePlayback';
 import type { GuideAudio } from './useGuideAudio';
 
-// Веб-версия плеера. Браузеры (особенно Safari на iPhone) не дают
-// включать звук без касания экрана, а разрешение выдают конкретному
-// <audio>. expo-audio в браузере создаёт новый элемент на каждый трек,
-// и рассказ, запущенный по GPS, блокировался бы. Поэтому здесь два
-// постоянных элемента — рассказ и служебные фразы. Первое касание любого
-// места страницы «разблокирует» оба, дальше рассказы у остановок
-// запускаются сами.
-
-// Полсекунды тишины: чтобы разблокировать элемент, у которого ещё нет записи
+// Safari сохраняет разрешение на звук у конкретного <audio>.
+// Оба элемента живут до закрытия приложения и запускаются по очереди.
 const SILENCE =
-  'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
-function uriOf(source: unknown): string | null {
-  if (source == null) return null;
-  if (typeof source === 'string') return source;
-  if (typeof source === 'object' && 'uri' in source) {
-    return String((source as { uri: string }).uri);
-  }
-  return Asset.fromModule(source as number).uri;
+function uriOf(source: number | null | undefined): string | null {
+  return source == null ? null : Asset.fromModule(source).uri;
 }
 
 function createAudio() {
@@ -31,273 +21,256 @@ function createAudio() {
   return audio;
 }
 
-/** play() без необработанной ошибки, если браузер всё же не разрешил звук */
-function safePlay(audio: HTMLAudioElement) {
-  audio.play().catch(() => {});
-}
-
 export function useGuideAudio(playbackRate: number): GuideAudio {
   const [main] = useState(createAudio);
   const [notice] = useState(createAudio);
-
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState<AudioStatus>('ready');
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [started, setStarted] = useState(false);
+  const [shortAnnouncement, setShortAnnouncement] = useState(false);
+  const rate = useRef(playbackRate);
+  rate.current = playbackRate;
+  const mainRevision = useRef(0);
+  const noticeRevision = useRef(0);
+  const storyStatus = useRef<AudioStatus>('ready');
 
-  const currentIndexRef = useRef(0);
-  const rateRef = useRef(playbackRate);
-  rateRef.current = playbackRate;
-  // Мы сами хотим, чтобы рассказ играл (а не только разблокировка)
-  const wantPlayRef = useRef(false);
-  // Точки, до которых доехали, пока шёл рассказ о предыдущей
-  const queueRef = useRef<number[]>([]);
-
-  const play = () => {
-    notice.pause();
-    wantPlayRef.current = true;
-    safePlay(main);
+  const updateStoryStatus = (value: AudioStatus) => {
+    storyStatus.current = value;
+    setStatus(value);
   };
 
-  const pause = () => {
-    wantPlayRef.current = false;
-    main.pause();
-  };
-
-  const load = (index: number, autoPlay: boolean) => {
-    const wasPlaying = !main.paused;
-    const uri = uriOf(routePoints[index]?.audioRu);
-
-    currentIndexRef.current = index;
-    setCurrentIndex(index);
-    setCurrentTime(0);
-    setDuration(0);
-
-    if (!uri) {
-      pause();
-      main.removeAttribute('src');
-      main.load();
-      return;
-    }
-
-    main.src = uri;
-    main.playbackRate = rateRef.current;
-    if (wasPlaying || autoPlay) play();
-  };
-
-  const select = (index: number, autoPlay = false) => {
-    notice.pause();
-
-    if (index === currentIndexRef.current) {
-      if (autoPlay) {
-        main.currentTime = 0;
-        play();
+  const [playback] = useState(() => {
+    const pauseStory = () => {
+      mainRevision.current++;
+      main.pause();
+      main.muted = false;
+      if (storyStatus.current === 'playing' || storyStatus.current === 'loading') {
+        updateStoryStatus('paused');
       }
-      return;
-    }
+    };
 
-    load(index, autoPlay);
-  };
+    const playStory = () => {
+      const revision = ++mainRevision.current;
+      main.muted = false;
+      if (main.ended || storyStatus.current === 'ended') main.currentTime = 0;
+      if (main.error) main.load();
+      updateStoryStatus('loading');
+      main.play().catch((error: unknown) => {
+        if (revision !== mainRevision.current) return;
+        controller.storyFailed();
+        updateStoryStatus(error instanceof DOMException && error.name === 'NotAllowedError' ? 'blocked' : 'error');
+      });
+    };
 
-  // Последняя версия select — для обработчика окончания записи
-  const selectRef = useRef(select);
-  selectRef.current = select;
+    const controller = new GuidePlayback({
+      hasStory: (index) => routePoints[index]?.audioRu != null,
+      pauseStory,
+      playStory,
+      selectStory(index, play, towardVeteranov) {
+        pauseStory();
+        const point = routePoints[index];
+        const alternate = towardVeteranov ? point.audioRuTowardVeteranov : undefined;
+        const uri = uriOf(alternate ?? point.audioRu);
+        setCurrentIndex(index);
+        setShortAnnouncement(alternate != null);
+        setCurrentTime(0);
+        if (uri && main.getAttribute('src') === uri && !main.error) {
+          main.currentTime = 0;
+          setDuration(Number.isFinite(main.duration) ? main.duration : 0);
+        } else {
+          setDuration(0);
+          if (uri) main.src = uri;
+          else main.removeAttribute('src');
+          main.load();
+        }
+        main.defaultPlaybackRate = rate.current;
+        main.playbackRate = rate.current;
+        updateStoryStatus(uri ? 'ready' : 'error');
+        if (play) playStory();
+      },
+      playNotice(source) {
+        const revision = ++noticeRevision.current;
+        notice.pause();
+        notice.muted = false;
+        const uri = uriOf(source);
+        if (!uri) {
+          controller.noticeEnded();
+          return;
+        }
+        if (notice.getAttribute('src') !== uri) notice.src = uri;
+        else notice.currentTime = 0;
+        setStatus('notice');
+        notice.play().catch(() => {
+          if (noticeRevision.current === revision) controller.noticeEnded();
+        });
+      },
+      stopNotice() {
+        noticeRevision.current++;
+        notice.pause();
+        notice.muted = false;
+        setStatus(storyStatus.current);
+      },
+    });
+    return controller;
+  });
 
-  // Первая запись и подписка на события элемента
   useEffect(() => {
     const first = uriOf(routePoints[0]?.audioRu);
     if (first && !main.src) main.src = first;
 
-    const onPlay = () => {
-      // Запуск без нашей команды — это «разблокировка» звука первым
-      // касанием (см. ниже): мини-плеер из-за неё показывать не нужно
-      if (!wantPlayRef.current) return;
-      setPlaying(true);
+    const onPlaying = () => {
+      if (!playback.wantsStory || playback.noticeActive || main.paused) return;
+      updateStoryStatus('playing');
       setStarted(true);
     };
-    const onPause = () => setPlaying(false);
+    const onWaiting = () => {
+      if (playback.wantsStory && !playback.noticeActive && !main.paused) updateStoryStatus('loading');
+    };
+    const onPause = () => {
+      if (main.paused && !main.ended && storyStatus.current === 'playing') {
+        playback.storyPaused();
+        updateStoryStatus('paused');
+      }
+    };
     const onTime = () => setCurrentTime(main.currentTime);
-    const onDuration = () => {
-      setDuration(Number.isFinite(main.duration) ? main.duration : 0);
-      // Скорость сбрасывается при смене записи
-      main.playbackRate = rateRef.current;
-    };
+    const onDuration = () => setDuration(Number.isFinite(main.duration) ? main.duration : 0);
     const onEnded = () => {
-      setPlaying(false);
-      wantPlayRef.current = false;
-
-      const next = queueRef.current.shift();
-      if (next != null) selectRef.current(next, true);
+      if (!main.ended || !playback.wantsStory || playback.noticeActive) return;
+      onTime();
+      updateStoryStatus('ended');
+      playback.storyEnded();
+    };
+    const onError = () => {
+      if (!main.error || playback.noticeActive) return;
+      playback.storyFailed();
+      updateStoryStatus('error');
+    };
+    const onNoticeEnd = () => {
+      if (notice.ended || notice.error) playback.noticeEnded();
     };
 
-    main.addEventListener('play', onPlay);
+    main.addEventListener('playing', onPlaying);
+    main.addEventListener('waiting', onWaiting);
     main.addEventListener('pause', onPause);
     main.addEventListener('timeupdate', onTime);
     main.addEventListener('seeked', onTime);
     main.addEventListener('loadedmetadata', onDuration);
     main.addEventListener('durationchange', onDuration);
     main.addEventListener('ended', onEnded);
+    main.addEventListener('error', onError);
+    notice.addEventListener('ended', onNoticeEnd);
+    notice.addEventListener('error', onNoticeEnd);
 
     return () => {
-      main.removeEventListener('play', onPlay);
+      main.removeEventListener('playing', onPlaying);
+      main.removeEventListener('waiting', onWaiting);
       main.removeEventListener('pause', onPause);
       main.removeEventListener('timeupdate', onTime);
       main.removeEventListener('seeked', onTime);
       main.removeEventListener('loadedmetadata', onDuration);
       main.removeEventListener('durationchange', onDuration);
       main.removeEventListener('ended', onEnded);
+      main.removeEventListener('error', onError);
+      notice.removeEventListener('ended', onNoticeEnd);
+      notice.removeEventListener('error', onNoticeEnd);
+      mainRevision.current++;
+      noticeRevision.current++;
       main.pause();
       notice.pause();
+      main.muted = false;
+      notice.muted = false;
     };
-  }, [main, notice]);
+  }, [main, notice, playback]);
 
-  // Разблокировка звука первым касанием страницы
   useEffect(() => {
-    const unlock = (audio: HTMLAudioElement, isMain: boolean) => {
+    const unlock = (audio: HTMLAudioElement, revision: { current: number }) => {
       if (!audio.paused) return;
       if (!audio.src) audio.src = SILENCE;
-
+      const before = revision.current;
       const time = audio.currentTime;
       audio.muted = true;
-
-      audio
-        .play()
-        .then(() => {
-          // Касание могло быть кнопкой «Играть» — тогда не останавливаем
-          if (!(isMain && wantPlayRef.current)) {
-            audio.pause();
-            audio.currentTime = time;
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          audio.muted = false;
-        });
+      audio.play().catch(() => {}).finally(() => {
+        // Команда с кнопки или из GPS уже управляет этим элементом.
+        if (before !== revision.current) return;
+        audio.pause();
+        audio.currentTime = time;
+        audio.muted = false;
+      });
     };
-
+    const events = ['click', 'pointerup', 'touchend', 'keydown'] as const;
+    const remove = () => events.forEach((name) => document.removeEventListener(name, onGesture, true));
     const onGesture = () => {
-      unlock(main, true);
-      unlock(notice, false);
+      if (!playback.wantsStory && !playback.noticeActive) unlock(main, mainRevision);
+      if (!playback.noticeActive) unlock(notice, noticeRevision);
       remove();
     };
-
-    const events = ['pointerdown', 'touchend', 'keydown'] as const;
-    const remove = () =>
-      events.forEach((name) =>
-        document.removeEventListener(name, onGesture, true)
-      );
-
     events.forEach((name) => document.addEventListener(name, onGesture, true));
     return remove;
-  }, [main, notice]);
+  }, [main, notice, playback]);
 
   useEffect(() => {
+    main.defaultPlaybackRate = playbackRate;
     main.playbackRate = playbackRate;
   }, [main, playbackRate]);
 
-  // Карточка в шторке / на экране блокировки (Media Session API)
+  const seekTo = (seconds: number) => {
+    if (!Number.isFinite(main.duration) || !Number.isFinite(seconds)) return;
+    main.currentTime = Math.min(Math.max(seconds, 0), main.duration);
+    if (storyStatus.current === 'ended' && main.currentTime < main.duration) {
+      storyStatus.current = 'paused';
+      if (!playback.noticeActive) setStatus('paused');
+    }
+  };
+
   useEffect(() => {
-    const session = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
+    const session = navigator.mediaSession;
     if (!session || typeof MediaMetadata === 'undefined') return;
-
     const point = routePoints[currentIndex];
-    const artwork = uriOf(point?.image);
-
+    const artwork = uriOf(point.image);
     session.metadata = new MediaMetadata({
-      title: point?.name ?? 'Петергоф',
+      title: status === 'notice' ? 'Служебное сообщение' : point.name,
       artist: 'Аудиогид · 343Э',
-      artwork: artwork ? [{ src: artwork }] : [],
+      artwork: artwork && status !== 'notice' ? [{ src: artwork }] : [],
     });
-  }, [currentIndex]);
+  }, [currentIndex, status]);
 
   useEffect(() => {
-    const session = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
+    const session = navigator.mediaSession;
     if (!session) return;
-
-    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-      ['play', () => play()],
-      ['pause', () => pause()],
-      ['seekbackward', () => (main.currentTime = Math.max(0, main.currentTime - 15))],
-      ['seekforward', () => (main.currentTime = main.currentTime + 15)],
+    const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
+      ['play', () => { if (!playback.storyActive) playback.toggle(); }],
+      ['pause', () => { if (playback.storyActive) playback.toggle(); }],
+      ['seekbackward', () => seekTo(main.currentTime - 15)],
+      ['seekforward', () => seekTo(main.currentTime + 15)],
     ];
-
-    handlers.forEach(([action, handler]) => {
+    const setHandler = ([action, handler]: typeof handlers[number]) => {
       try {
         session.setActionHandler(action, handler);
       } catch {
-        // действие не поддерживается браузером
+        // Действие не поддерживается браузером.
       }
-    });
-
-    return () =>
-      handlers.forEach(([action]) => {
-        try {
-          session.setActionHandler(action, null);
-        } catch {
-          // действие не поддерживается браузером
-        }
-      });
-  }, [main]);
-
-  const clamp = (seconds: number) =>
-    Math.min(Math.max(seconds, 0), main.duration || 0);
+    };
+    handlers.forEach(setHandler);
+    return () => handlers.forEach(([action]) => setHandler([action, null]));
+  }, [main, playback]);
 
   return {
     currentIndex,
-    playing,
+    playing: status === 'playing',
     currentTime,
     duration,
     started,
-
-    toggle: () => {
-      if (!main.paused) {
-        pause();
-        return;
-      }
-
-      // После окончания записи позиция остаётся в конце — начинаем заново
-      if (main.duration > 0 && main.currentTime >= main.duration - 0.25) {
-        main.currentTime = 0;
-      }
-      play();
-    },
-
-    seekTo: (seconds) => {
-      main.currentTime = clamp(seconds);
-    },
-
-    seekBy: (seconds) => {
-      main.currentTime = clamp(main.currentTime + seconds);
-    },
-
-    select,
-
-    arriveAt: (index, autoPlay) => {
-      if (!autoPlay) {
-        // Без автозапуска просто показываем точку, если ничего не играет
-        if (main.paused) select(index, false);
-        return;
-      }
-
-      if (!main.paused) {
-        queueRef.current.push(index);
-      } else {
-        select(index, true);
-      }
-    },
-
-    playNotice: (source) => {
-      const uri = uriOf(source);
-      if (!uri) return;
-
-      pause();
-      notice.src = uri;
-      safePlay(notice);
-    },
-
-    clearQueue: () => {
-      queueRef.current = [];
-    },
+    status,
+    shortAnnouncement,
+    toggle: playback.toggle,
+    seekTo,
+    seekBy: (seconds) => seekTo(main.currentTime + seconds),
+    select: playback.select,
+    arriveAt: playback.arriveAt,
+    playNotice: playback.playNotice,
+    resumeOnRoute: playback.resumeOnRoute,
+    clearQueue: playback.clearQueue,
   };
 }

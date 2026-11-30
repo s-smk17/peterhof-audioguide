@@ -130,6 +130,8 @@ class Controller:
     async def update_settings(self, **changes) -> None:
         for name, value in changes.items():
             setattr(self.settings, name, value)
+        if changes.get("auto_play") is False:
+            self.audio.clear_queue()
         if "playback_rate" in changes:
             await self.audio.set_rate(self.settings.playback_rate)
         await self.storage.save_settings(self.settings)
@@ -149,6 +151,8 @@ class Controller:
             self.demo.set_enabled(True)
         else:
             self.demo.set_enabled(False)
+            self.audio.clear_queue()
+            await self.audio.resume_on_route()
             self.location.suspended = False
             self.tracker.reset()
             await self.location.start()
@@ -158,25 +162,27 @@ class Controller:
         self.tracker.reset("demo")
         self.demo_trip = Trip()
         self.audio.clear_queue()
+        self.page.run_task(self.audio.resume_on_route)
 
     # --- события поездки ---
 
     def _on_stop_reached(self, index: int, direction: int) -> None:
         demo = self.demo_state.enabled
-        trip = next_trip(
-            self.demo_trip if demo else self.trip, index, direction, int(time.time() * 1000)
-        )
+        previous_trip = self.demo_trip if demo else self.trip
+        trip = next_trip(previous_trip, index, direction, int(time.time() * 1000))
         if trip is None:
             return
+        if previous_trip.played and len(trip.played) == 1:
+            self.audio.clear_queue()
 
         if demo:
             self.demo_trip = trip
-            self.page.run_task(self.audio.arrive_at, index, self.settings.auto_play)
+            self.page.run_task(self.audio.arrive_at, index, self.settings.auto_play, direction)
             return
 
         self.trip = trip
         self.page.run_task(self.storage.save_trip, trip)
-        self.page.run_task(self.audio.arrive_at, index, self.settings.auto_play)
+        self.page.run_task(self.audio.arrive_at, index, self.settings.auto_play, direction)
 
     def _check_listened(self) -> None:
         """Точка прослушана, когда рассказ дослушан хотя бы до LISTENED_SHARE.
@@ -197,6 +203,7 @@ class Controller:
         if (
             audio.playing
             and not self.demo_state.enabled
+            and not audio.short_announcement
             and audio.duration > 0
             and audio.current_time / audio.duration >= LISTENED_SHARE
             and index not in self.progress.completed
@@ -207,11 +214,13 @@ class Controller:
     def _on_left_route(self) -> None:
         self.audio.clear_queue()
         if self.settings.route_announcements:
-            self.page.run_task(self.audio.play_notice, OFF_ROUTE_AUDIO)
+            self.page.run_task(self.audio.play_notice, OFF_ROUTE_AUDIO, True)
 
     def _on_returned_to_route(self) -> None:
         if self.settings.route_announcements:
             self.page.run_task(self.audio.play_notice, BACK_ON_ROUTE_AUDIO)
+        else:
+            self.page.run_task(self.audio.resume_on_route)
 
     # --- путь пешком до ближайшей остановки ---
 

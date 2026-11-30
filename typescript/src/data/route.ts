@@ -30,8 +30,10 @@ export type RoutePoint = {
   /** Куда смотреть из окна (см. LookSide) */
   lookSide: LookSide;
 
-  // Пока это примеры, сгенерированные синтезатором речи
+  // Аудиозаписи рассказов об остановке
   audioRu: any | null;
+  /** Короткое объявление в сторону метро для рассказов, записанных к Ломоносову. */
+  audioRuTowardVeteranov?: number;
   audioEn: any | null;
 };
 
@@ -143,6 +145,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.7738684,
     lookSide: null,
     audioRu: require("../../assets/audio/point-05.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-05-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -165,6 +168,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.7719634,
     lookSide: null,
     audioRu: require("../../assets/audio/point-06.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-06-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -187,6 +191,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.7701314,
     lookSide: "right",
     audioRu: require("../../assets/audio/point-07.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-07-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -231,6 +236,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.7786999,
     lookSide: null,
     audioRu: require("../../assets/audio/point-09.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-09-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -284,9 +290,9 @@ export const routePoints: RoutePoint[] = [
     name: "Новогорская улица",
     nameEn: "Novogorskaya Street",
     description:
-      "Остановка на Новогорской улице.",
+      "Новогорская улица находится в Мартышкине, историческом районе Ломоносова.",
     descriptionEn:
-      "A stop on Novogorskaya Street.",
+      "Novogorskaya Street is in Martyshkino, a historic part of Lomonosov.",
     image: require("../../assets/images/stops/12.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -297,6 +303,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.81431,
     lookSide: null,
     audioRu: require("../../assets/audio/point-12.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-12-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -306,9 +313,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Жоры Антоненко",
     nameEn: "Zhory Antonenko Street",
     description:
-      "Остановка на улице Жоры Антоненко.",
+      "Улица названа в память о юном разведчике Жоре Антоненко.",
     descriptionEn:
-      "A stop on Zhory Antonenko Street.",
+      "The street is named in memory of the young scout Zhora Antonenko.",
     image: require("../../assets/images/stops/13.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -341,6 +348,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.8290334,
     lookSide: null,
     audioRu: require("../../assets/audio/point-14.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-14-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -350,9 +358,9 @@ export const routePoints: RoutePoint[] = [
     name: "Фабричная улица",
     nameEn: "Fabrichnaya Street",
     description:
-      "Остановка на Фабричной улице.",
+      "Рядом с остановкой находятся Петродворцовый часовой завод и Приморский мемориал.",
     descriptionEn:
-      "A stop on Fabrichnaya Street.",
+      "The Petrodvorets Watch Factory and the Primorsky Memorial are near this stop.",
     image: require("../../assets/images/stops/15.jpg"),
     photoCredit: {
       author: "MaryannaNesina",
@@ -363,6 +371,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.8900683,
     lookSide: null,
     audioRu: require("../../assets/audio/point-15.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-15-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -372,9 +381,9 @@ export const routePoints: RoutePoint[] = [
     name: "Разводная улица",
     nameEn: "Razvodnaya Street",
     description:
-      "Остановка на Разводной улице.",
+      "У Верхнего сада. Запись по пути к Ломоносову рассказывает о часовом заводе перед Фабричной улицей.",
     descriptionEn:
-      "A stop on Razvodnaya Street.",
+      "Near Peterhof’s Upper Garden. The Lomonosov-bound recording introduces the watch factory before Fabrichnaya Street.",
     image: require("../../assets/images/stops/16.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -385,6 +394,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.9038791,
     lookSide: null,
     audioRu: require("../../assets/audio/point-16.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-16-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -407,6 +417,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 29.9171965,
     lookSide: null,
     audioRu: require("../../assets/audio/point-17.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-17-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -416,9 +427,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Аврова",
     nameEn: "Avrova Street",
     description:
-      "Остановка на улице Аврова.",
+      "Отсюда можно дойти до парка «Александрия» и музея «Дворцовая телеграфная станция».",
     descriptionEn:
-      "A stop on Avrova Street.",
+      "Alexandria Park and the Palace Telegraph Station Museum are within walking distance.",
     image: require("../../assets/images/stops/18.jpg"),
     photoCredit: {
       author: "Никонико962",
@@ -438,9 +449,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Крылова",
     nameEn: "Krylova Street",
     description:
-      "Остановка на улице Крылова.",
+      "Рассказ об усадьбе Михайловка и других местах вдоль Петергофской дороги.",
     descriptionEn:
-      "A stop on Krylova Street.",
+      "A story about the Mikhailovka estate and other places along the Peterhof Road.",
     image: require("../../assets/images/stops/19.jpg"),
     photoCredit: {
       author: "Юлианна",
@@ -451,6 +462,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 30.0082318,
     lookSide: null,
     audioRu: require("../../assets/audio/point-19.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-19-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -495,6 +507,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 30.0378304,
     lookSide: "left",
     audioRu: require("../../assets/audio/point-21.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-21-toward-veteranov.mp3"),
     audioEn: null,
   },
 
@@ -517,6 +530,7 @@ export const routePoints: RoutePoint[] = [
     longitude: 30.0914135,
     lookSide: null,
     audioRu: require("../../assets/audio/point-22.mp3"),
+    audioRuTowardVeteranov: require("../../assets/audio/point-22-toward-veteranov.mp3"),
     audioEn: null,
   },
 

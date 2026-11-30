@@ -75,6 +75,11 @@ function AppContent() {
   );
 
   const audio = useGuideAudio(settings.playbackRate);
+  const { clearQueue } = audio;
+
+  useEffect(() => {
+    if (!settings.autoPlay) clearQueue();
+  }, [settings.autoPlay, clearQueue]);
 
   const demo = useDemoRide(demoEnabled, demoSpeed, (point) =>
     feedDemoRef.current(point)
@@ -114,6 +119,7 @@ function AppContent() {
       // Давно не было остановок или поехали обратно — это новая поездка,
       // и все рассказы снова запускаются сами
       if (now - trip.updatedAt > TRIP_GAP_MS || trip.direction !== direction) {
+        if (trip.played.length) clearQueue();
         trip = { played: [], direction, updatedAt: now };
       }
 
@@ -123,19 +129,20 @@ function AppContent() {
 
       if (demoEnabled) {
         demoTripRef.current = nextTrip;
-        audio.arriveAt(index, settings.autoPlay);
+        audio.arriveAt(index, settings.autoPlay, direction);
         return;
       }
 
       setTrip(nextTrip);
-      audio.arriveAt(index, settings.autoPlay);
+      audio.arriveAt(index, settings.autoPlay, direction);
     },
     onLeftRoute: () => {
       audio.clearQueue();
-      if (settings.routeAnnouncements) audio.playNotice(OFF_ROUTE_AUDIO);
+      if (settings.routeAnnouncements) audio.playNotice(OFF_ROUTE_AUDIO, true);
     },
     onReturnedToRoute: () => {
       if (settings.routeAnnouncements) audio.playNotice(BACK_ON_ROUTE_AUDIO);
+      else audio.resumeOnRoute();
     },
   }, demoEnabled ? demo.session : null);
   feedDemoRef.current = tracking.feedDemo;
@@ -144,6 +151,7 @@ function AppContent() {
   useEffect(() => {
     demoTripRef.current = EMPTY_TRIP;
     audio.clearQueue();
+    audio.resumeOnRoute();
   }, [demoEnabled, demo.session]);
 
   const demoControls = {
@@ -175,13 +183,14 @@ function AppContent() {
     if (
       playing &&
       !demoEnabled &&
+      !audio.shortAnnouncement &&
       duration > 0 &&
       currentTime / duration >= LISTENED_SHARE &&
       !completedRef.current.includes(currentIndex)
     ) {
       setProgress([...completedRef.current, currentIndex]);
     }
-  }, [audio.currentIndex, audio.currentTime, audio.duration, audio.playing, demoEnabled]);
+  }, [audio.currentIndex, audio.currentTime, audio.duration, audio.playing, audio.shortAnnouncement, demoEnabled]);
 
   const navigation = useNavigation(tracking);
 
@@ -194,9 +203,8 @@ function AppContent() {
         ? colors.warn
         : null;
 
-  // Мини‑плеер — только когда рассказ запускали, и не на экране гида,
-  // где есть полный плеер
-  const showMiniPlayer = tab !== 'guide' && audio.started;
+  const showMiniPlayer = tab !== 'guide' &&
+    (audio.started || ['loading', 'blocked', 'error', 'notice'].includes(audio.status));
   const bottomSpace = insets.bottom + 10 + 72 + (showMiniPlayer ? 78 : 0) + 30;
 
   let screen: React.ReactNode;

@@ -4,7 +4,7 @@ from typing import Callable
 
 import flet as ft
 
-from app.audio import AudioState
+from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Progress
 from app.data.route import ROUTE_POINTS
 from app.format import format_distance, matches_search
@@ -98,7 +98,7 @@ def StopsScreen(
     for shown_index, (index, point) in enumerate(shown):
         done = index in completed
         current = index == audio.current_index
-        playing_now = current and audio.playing
+        active = current and (audio.playing or audio.status == "loading")
         is_last = shown_index == len(shown) - 1
 
         distance = (
@@ -107,10 +107,8 @@ def StopsScreen(
             else None
         )
 
-        if playing_now:
-            meta = "ИГРАЕТ"
-        elif current:
-            meta = "ВЫБРАНА"
+        if current:
+            meta = "ВЫБРАНА" if audio.status in ("ready", "notice") else AUDIO_STATUS_LABEL[audio.status]
         elif done:
             meta = "ПРОСЛУШАНО"
         else:
@@ -191,7 +189,7 @@ def StopsScreen(
                         alignment=ft.Alignment.CENTER,
                         margin=ft.Margin.only(right=4),
                         content=ft.Icon(
-                            ft.Icons.PAUSE_ROUNDED if playing_now else ft.Icons.PLAY_ARROW_ROUNDED,
+                            ft.Icons.PAUSE_ROUNDED if active else ft.Icons.PLAY_ARROW_ROUNDED,
                             size=18,
                             color=colors.on_accent if current else colors.text,
                         ),

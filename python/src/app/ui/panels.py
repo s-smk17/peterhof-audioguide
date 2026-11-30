@@ -4,7 +4,7 @@ from typing import Callable, Optional
 
 import flet as ft
 
-from app.audio import AudioState
+from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Navigation
 from app.data.route import ROUTE_POINTS
 from app.format import format_distance, format_duration, format_time
@@ -122,6 +122,7 @@ def MiniPlayer(audio: AudioState, on_open: Callable[[], None], on_toggle: Callab
     colors = use_colors()
     point = ROUTE_POINTS[audio.current_index]
     progress = min(audio.current_time / audio.duration, 1) if audio.duration > 0 else 0
+    active = audio.playing or audio.status == "loading"
 
     body = ft.Container(
         expand=True,
@@ -132,7 +133,7 @@ def MiniPlayer(audio: AudioState, on_open: Callable[[], None], on_toggle: Callab
                 ft.Column(
                     [
                         Label(
-                            f"{'СЕЙЧАС ИГРАЕТ' if audio.playing else 'НА ПАУЗЕ'} · ТОЧКА {audio.current_index + 1}",
+                            AUDIO_STATUS_LABEL[audio.status],
                             colors.accent,
                             size=8,
                             spacing=1.5,
@@ -169,7 +170,7 @@ def MiniPlayer(audio: AudioState, on_open: Callable[[], None], on_toggle: Callab
                         [
                             body,
                             RoundButton(
-                                ft.Icons.PAUSE_ROUNDED if audio.playing else ft.Icons.PLAY_ARROW_ROUNDED,
+                                ft.Icons.PAUSE_ROUNDED if active else ft.Icons.PLAY_ARROW_ROUNDED,
                                 colors,
                                 size=40,
                                 icon_size=22,

@@ -28,8 +28,10 @@ class RoutePoint:
     «Проспект Ветеранов». На обратном пути лево и право меняются местами.
     None — смотреть особенно не на что (или сторону не удалось определить)."""
     audio_ru: Optional[str]
-    """Запись рассказа (пока синтез речи), путь внутри assets"""
+    """Запись рассказа об остановке, путь внутри assets"""
     audio_en: Optional[str]
+    audio_ru_toward_veteranov: Optional[str] = None
+    """Короткое объявление в сторону метро для рассказов, записанных к Ломоносову."""
 
 
 ROUTE_POINTS: list[RoutePoint] = [
@@ -116,6 +118,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.7738684,
         look_side=None,
         audio_ru='audio/point-05.mp3',
+        audio_ru_toward_veteranov='audio/point-05-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -133,6 +136,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.7719634,
         look_side=None,
         audio_ru='audio/point-06.mp3',
+        audio_ru_toward_veteranov='audio/point-06-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -150,6 +154,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.7701314,
         look_side='right',
         audio_ru='audio/point-07.mp3',
+        audio_ru_toward_veteranov='audio/point-07-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -184,6 +189,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.7786999,
         look_side=None,
         audio_ru='audio/point-09.mp3',
+        audio_ru_toward_veteranov='audio/point-09-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -225,8 +231,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=12,
         name='Новогорская улица',
         name_en='Novogorskaya Street',
-        description='Остановка на Новогорской улице.',
-        description_en='A stop on Novogorskaya Street.',
+        description='Новогорская улица находится в Мартышкине, историческом районе Ломоносова.',
+        description_en='Novogorskaya Street is in Martyshkino, a historic part of Lomonosov.',
         image='images/stops/12.jpg',
         photo_author='Anastasiya Lvova',
         photo_license='CC BY-SA 4.0',
@@ -235,6 +241,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.81431,
         look_side=None,
         audio_ru='audio/point-12.mp3',
+        audio_ru_toward_veteranov='audio/point-12-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -242,8 +249,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=13,
         name='Улица Жоры Антоненко',
         name_en='Zhory Antonenko Street',
-        description='Остановка на улице Жоры Антоненко.',
-        description_en='A stop on Zhory Antonenko Street.',
+        description='Улица названа в память о юном разведчике Жоре Антоненко.',
+        description_en='The street is named in memory of the young scout Zhora Antonenko.',
         image='images/stops/13.jpg',
         photo_author='Anastasiya Lvova',
         photo_license='CC BY-SA 4.0',
@@ -269,6 +276,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.8290334,
         look_side=None,
         audio_ru='audio/point-14.mp3',
+        audio_ru_toward_veteranov='audio/point-14-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -276,8 +284,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=15,
         name='Фабричная улица',
         name_en='Fabrichnaya Street',
-        description='Остановка на Фабричной улице.',
-        description_en='A stop on Fabrichnaya Street.',
+        description='Рядом с остановкой находятся Петродворцовый часовой завод и Приморский мемориал.',
+        description_en='The Petrodvorets Watch Factory and the Primorsky Memorial are near this stop.',
         image='images/stops/15.jpg',
         photo_author='MaryannaNesina',
         photo_license='CC BY-SA 4.0',
@@ -286,6 +294,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.8900683,
         look_side=None,
         audio_ru='audio/point-15.mp3',
+        audio_ru_toward_veteranov='audio/point-15-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -293,8 +302,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=16,
         name='Разводная улица',
         name_en='Razvodnaya Street',
-        description='Остановка на Разводной улице.',
-        description_en='A stop on Razvodnaya Street.',
+        description='У Верхнего сада. Запись по пути к Ломоносову рассказывает о часовом заводе перед Фабричной улицей.',
+        description_en='Near Peterhof’s Upper Garden. The Lomonosov-bound recording introduces the watch factory before Fabrichnaya Street.',
         image='images/stops/16.jpg',
         photo_author='Anastasiya Lvova',
         photo_license='CC BY-SA 4.0',
@@ -303,6 +312,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.9038791,
         look_side=None,
         audio_ru='audio/point-16.mp3',
+        audio_ru_toward_veteranov='audio/point-16-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -320,6 +330,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=29.9171965,
         look_side=None,
         audio_ru='audio/point-17.mp3',
+        audio_ru_toward_veteranov='audio/point-17-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -327,8 +338,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=18,
         name='Улица Аврова',
         name_en='Avrova Street',
-        description='Остановка на улице Аврова.',
-        description_en='A stop on Avrova Street.',
+        description='Отсюда можно дойти до парка «Александрия» и музея «Дворцовая телеграфная станция».',
+        description_en='Alexandria Park and the Palace Telegraph Station Museum are within walking distance.',
         image='images/stops/18.jpg',
         photo_author='Никонико962',
         photo_license='CC BY-SA 4.0',
@@ -344,8 +355,8 @@ ROUTE_POINTS: list[RoutePoint] = [
         order=19,
         name='Улица Крылова',
         name_en='Krylova Street',
-        description='Остановка на улице Крылова.',
-        description_en='A stop on Krylova Street.',
+        description='Рассказ об усадьбе Михайловка и других местах вдоль Петергофской дороги.',
+        description_en='A story about the Mikhailovka estate and other places along the Peterhof Road.',
         image='images/stops/19.jpg',
         photo_author='Юлианна',
         photo_license='CC BY-SA 3.0',
@@ -354,6 +365,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=30.0082318,
         look_side=None,
         audio_ru='audio/point-19.mp3',
+        audio_ru_toward_veteranov='audio/point-19-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -388,6 +400,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=30.0378304,
         look_side='left',
         audio_ru='audio/point-21.mp3',
+        audio_ru_toward_veteranov='audio/point-21-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(
@@ -405,6 +418,7 @@ ROUTE_POINTS: list[RoutePoint] = [
         longitude=30.0914135,
         look_side=None,
         audio_ru='audio/point-22.mp3',
+        audio_ru_toward_veteranov='audio/point-22-toward-veteranov.mp3',
         audio_en=None,
     ),
     RoutePoint(

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
+import { audioStatusLabel } from '../audio/guideAudioState';
 import type { GuideAudio } from '../audio/useGuideAudio';
 import { routePoints } from '../data/route';
 import { makeStyles } from '../theme';
@@ -16,7 +17,8 @@ export default function MiniPlayer({
   onOpen: () => void;
 }) {
   const styles = useStyles();
-  const { currentIndex, playing, currentTime, duration } = audio;
+  const { currentIndex, playing, currentTime, duration, status } = audio;
+  const active = playing || status === 'loading';
   const point = routePoints[currentIndex];
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
 
@@ -33,8 +35,8 @@ export default function MiniPlayer({
         </View>
 
         <View style={styles.info}>
-          <Text style={styles.label}>
-            {playing ? 'СЕЙЧАС ИГРАЕТ' : 'НА ПАУЗЕ'} · ТОЧКА {currentIndex + 1}
+          <Text style={styles.label} numberOfLines={1}>
+            {audioStatusLabel[status]}
           </Text>
           <Text numberOfLines={1} style={styles.title}>
             {point?.name ?? 'Петергоф'}
@@ -45,8 +47,14 @@ export default function MiniPlayer({
         </View>
       </Pressable>
 
-      <Pressable style={styles.button} onPress={audio.toggle} hitSlop={8}>
-        <Icon name={playing ? 'pause' : 'play'} size={17} />
+      <Pressable
+        style={styles.button}
+        accessibilityLabel={active ? 'Пауза' : 'Включить рассказ'}
+        accessibilityRole="button"
+        onPress={audio.toggle}
+        hitSlop={8}
+      >
+        <Icon name={active ? 'pause' : 'play'} size={17} />
       </Pressable>
 
       <View style={styles.track}>

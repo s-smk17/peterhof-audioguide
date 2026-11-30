@@ -45,9 +45,9 @@ def AppContent(
         else None
     )
 
-    # Мини‑плеер — только когда рассказ запускали, и не на экране гида,
-    # где есть полный плеер
-    show_mini_player = tab != "guide" and audio.started
+    show_mini_player = tab != "guide" and (
+        audio.started or audio.status in ("loading", "error", "notice")
+    )
     bottom_space = 10 + 72 + (78 if show_mini_player else 0) + 30
 
     def run(fn, *args):
@@ -78,7 +78,7 @@ def AppContent(
             width,
             on_toggle=toggle,
             on_select=select,
-            on_seek=lambda s: run(c.audio.seek_to, s),
+            on_seek=lambda s, index, short: run(c.audio.seek_to, s, index, short),
             on_seek_by=lambda s: run(c.audio.seek_by, s),
             on_update_settings=update_settings,
         )

@@ -35,6 +35,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Test guide playback
+        run: node --test tests/*.test.mjs
+
       - name: Export web build
         run: npx expo export --platform web
         env:

@@ -4,7 +4,7 @@ from typing import Callable, Optional
 
 import flet as ft
 
-from app.audio import AudioState
+from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Progress
 from app.data.route import ROUTE_POINTS
 from app.format import format_rate, format_time, look_hint
@@ -14,19 +14,21 @@ from app.ui.widgets import Label, LookBadge, RoundButton, scroll_content
 
 
 @ft.component
-def SeekBar(current_time: float, duration: float, on_seek: Callable[[float], None]):
+def SeekBar(index: int, short_announcement: bool, current_time: float, duration: float, on_seek: Callable[[float, int, bool], None]):
     """Полоса прогресса, которую можно тянуть пальцем, как в музыкальных плеерах."""
     colors = use_colors()
     drag, set_drag = ft.use_state(None)
 
-    value = drag if drag is not None else (min(current_time, duration) if duration > 0 else 0)
-    shown = drag if drag is not None else current_time
+    recording = (index, short_announcement)
+    drag_value = drag[1] if drag is not None and drag[0] == recording else None
+    shown = drag_value if drag_value is not None else current_time
+    value = min(shown, duration) if duration > 0 else 0
 
     def on_change(e):
-        set_drag(float(e.control.value))
+        set_drag((recording, float(e.control.value)))
 
     def on_change_end(e):
-        on_seek(float(e.control.value))
+        on_seek(float(e.control.value), index, short_announcement)
         set_drag(None)
 
     return ft.Column(
@@ -35,6 +37,7 @@ def SeekBar(current_time: float, duration: float, on_seek: Callable[[float], Non
                 value=value,
                 min=0,
                 max=max(duration, 0.001),
+                key=f"seek-{index}-{short_announcement}",
                 active_color=colors.text,
                 inactive_color=colors.fill,
                 thumb_color=colors.text,
@@ -71,7 +74,7 @@ def GuideScreen(
     width: float,
     on_toggle: Callable,
     on_select: Callable[[int, bool], None],
-    on_seek: Callable[[float], None],
+    on_seek: Callable[[float, int, bool], None],
     on_seek_by: Callable[[float], None],
     on_update_settings: Callable[..., None],
 ):
@@ -80,15 +83,18 @@ def GuideScreen(
     point = ROUTE_POINTS[index]
     # Куда смотреть — зависит от направления поездки
     look = look_hint(point.look_side, direction)
-    playing = audio.playing
-    has_prev = index > 0
-    has_next = index < len(ROUTE_POINTS) - 1
+    active = audio.playing or audio.status == "loading"
+    can_seek = audio.duration > 0
+    previous_index = index - direction
+    next_index = index + direction
+    has_prev = 0 <= previous_index < len(ROUTE_POINTS)
+    has_next = 0 <= next_index < len(ROUTE_POINTS)
     cover = min(width - 56, 420)
 
     rate = settings.playback_rate
     next_rate = PLAYBACK_RATES[(PLAYBACK_RATES.index(rate) + 1) % len(PLAYBACK_RATES)] if rate in PLAYBACK_RATES else 1.0
 
-    def control(icon, on_click: Optional[Callable], enabled: bool = True, text: Optional[str] = None):
+    def control(icon, on_click: Optional[Callable], enabled: bool = True, text: Optional[str] = None, tooltip: str = ""):
         content = (
             ft.Text(text, size=15, weight=ft.FontWeight.W_800, color=colors.text)
             if text
@@ -100,6 +106,7 @@ def GuideScreen(
             alignment=ft.Alignment.CENTER,
             opacity=1 if enabled else 0.25,
             on_click=(lambda _: on_click()) if enabled and on_click else None,
+            tooltip=tooltip or None,
             content=content,
         )
 
@@ -145,7 +152,11 @@ def GuideScreen(
         )
 
     upcoming: list[ft.Control] = []
-    following = list(enumerate(ROUTE_POINTS))[index + 1 : index + 6]
+    following = [
+        (i, ROUTE_POINTS[i])
+        for i in range(next_index, index + 6 * direction, direction)
+        if 0 <= i < len(ROUTE_POINTS)
+    ]
     if following:
         upcoming.append(
             ft.Text(
@@ -187,12 +198,24 @@ def GuideScreen(
                 )
             )
 
+    recording_note = []
+    if point.audio_ru_toward_veteranov:
+        text = "Короткое объявление · к метро" if audio.short_announcement else "Запись сделана по пути к Ломоносову"
+        recording_note.append(ft.Text(text, size=13, color=colors.muted))
+        if audio.short_announcement:
+            recording_note.append(ft.TextButton(content="Включить полный рассказ", on_click=lambda _: on_select(index, True)))
+
     content = scroll_content(
         [
             ft.Column(
                 [
-                    Label("ИГРАЕТ ИЗ МАРШРУТА", colors.muted, size=10, spacing=1.8, weight=ft.FontWeight.W_800),
-                    ft.Text("343Э · Ломоносов → Ветеранов", size=13, weight=ft.FontWeight.W_700, color=colors.text),
+                    Label(AUDIO_STATUS_LABEL[audio.status], colors.muted, size=10, spacing=1.8, weight=ft.FontWeight.W_800),
+                    ft.Text(
+                        "343Э · " + ("Ломоносов → Ветеранов" if direction == 1 else "Ветеранов → Ломоносов"),
+                        size=13,
+                        weight=ft.FontWeight.W_700,
+                        color=colors.text,
+                    ),
                 ],
                 spacing=3,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -218,12 +241,13 @@ def GuideScreen(
                 margin=ft.Margin.only(bottom=26),
             ),
             ft.Row(title_row, spacing=12, margin=ft.Margin.only(bottom=10)),
+            *recording_note,
             *([ft.Container(LookBadge(look, colors), margin=ft.Margin.only(bottom=12))] if look else []),
-            SeekBar(audio.current_time, audio.duration, on_seek),
+            SeekBar(index, audio.short_announcement, audio.current_time, audio.duration, on_seek),
             ft.Row(
                 [
-                    control(ft.Icons.SKIP_PREVIOUS_ROUNDED, lambda: on_select(index - 1, playing), has_prev),
-                    control(None, lambda: on_seek_by(-15), text="↺15"),
+                    control(ft.Icons.SKIP_PREVIOUS_ROUNDED, lambda: on_select(previous_index, active), has_prev, tooltip="Предыдущая остановка"),
+                    control(None, lambda: on_seek_by(-15), can_seek, text="↺15", tooltip="Назад на 15 секунд"),
                     ft.Container(
                         width=78,
                         height=78,
@@ -231,14 +255,15 @@ def GuideScreen(
                         bgcolor=colors.accent,
                         alignment=ft.Alignment.CENTER,
                         on_click=lambda _: on_toggle(),
+                        tooltip="Пауза" if active else "Включить рассказ",
                         content=ft.Icon(
-                            ft.Icons.PAUSE_ROUNDED if playing else ft.Icons.PLAY_ARROW_ROUNDED,
+                            ft.Icons.PAUSE_ROUNDED if active else ft.Icons.PLAY_ARROW_ROUNDED,
                             size=36,
                             color=colors.on_accent,
                         ),
                     ),
-                    control(None, lambda: on_seek_by(15), text="15↻"),
-                    control(ft.Icons.SKIP_NEXT_ROUNDED, lambda: on_select(index + 1, playing), has_next),
+                    control(None, lambda: on_seek_by(15), can_seek, text="15↻", tooltip="Вперёд на 15 секунд"),
+                    control(ft.Icons.SKIP_NEXT_ROUNDED, lambda: on_select(next_index, active), has_next, tooltip="Следующая остановка"),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 margin=ft.Margin.only(top=14, bottom=22),

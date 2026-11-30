@@ -11,6 +11,7 @@ import {
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { audioStatusLabel } from '../audio/guideAudioState';
 import type { GuideAudio } from '../audio/useGuideAudio';
 import { useScrollContentStyle } from '../components/layout';
 import { Icon, LookBadge } from '../components/ui';
@@ -44,8 +45,8 @@ function SeekBar({
   const responder = useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
+        onStartShouldSetPanResponder: () => state.current.duration > 0,
+        onMoveShouldSetPanResponder: () => state.current.duration > 0,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (event) => {
           const ratio = Math.min(
@@ -121,14 +122,17 @@ export default function GuideScreen({
   const styles = useStyles();
   const contentStyle = useScrollContentStyle();
   const { settings, update } = useSettings();
-  const { currentIndex, playing } = audio;
+  const { currentIndex, playing, status } = audio;
+  const active = playing || status === 'loading';
+  const canSeek = audio.duration > 0;
   const point = routePoints[currentIndex];
   const look = lookHint(point.lookSide, direction);
-  const hasPrev = currentIndex > 0;
-  const hasNext = currentIndex < routePoints.length - 1;
-  const upcoming = routePoints
-    .map((stop, index) => ({ stop, index }))
-    .slice(currentIndex + 1, currentIndex + 6);
+  const previousIndex = currentIndex - direction;
+  const nextIndex = currentIndex + direction;
+  const hasPrev = Boolean(routePoints[previousIndex]);
+  const hasNext = Boolean(routePoints[nextIndex]);
+  const upcoming = Array.from({ length: 5 }, (_, offset) => currentIndex + (offset + 1) * direction)
+    .filter((index) => routePoints[index]);
 
   const nextRate =
     RATES[(RATES.indexOf(settings.playbackRate) + 1) % RATES.length];
@@ -157,8 +161,10 @@ export default function GuideScreen({
         contentContainerStyle={contentStyle}
       >
         <View style={styles.header}>
-          <Text style={styles.headerSmall}>ИГРАЕТ ИЗ МАРШРУТА</Text>
-          <Text style={styles.headerTitle}>343Э · Ломоносов → Ветеранов</Text>
+          <Text style={styles.headerSmall} accessibilityLiveRegion="polite">{audioStatusLabel[status]}</Text>
+          <Text style={styles.headerTitle}>
+            343Э · {direction === 1 ? 'Ломоносов → Ветеранов' : 'Ветеранов → Ломоносов'}
+          </Text>
         </View>
 
         <View style={styles.coverShadow}>
@@ -187,6 +193,19 @@ export default function GuideScreen({
           )}
         </View>
 
+        {point.audioRuTowardVeteranov != null && (
+          <View style={styles.recordingNote}>
+            <Text style={styles.subtitle}>
+              {audio.shortAnnouncement ? 'Короткое объявление · к метро' : 'Запись сделана по пути к Ломоносову'}
+            </Text>
+            {audio.shortAnnouncement && (
+              <Pressable accessibilityRole="button" onPress={() => audio.select(currentIndex, true)}>
+                <Text style={{ color: colors.accent }}>Включить полный рассказ</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+
         {look && (
           <View style={styles.look}>
             <LookBadge hint={look} />
@@ -194,6 +213,7 @@ export default function GuideScreen({
         )}
 
         <SeekBar
+          key={`${currentIndex}:${audio.shortAnnouncement}`}
           currentTime={audio.currentTime}
           duration={audio.duration}
           onSeek={audio.seekTo}
@@ -203,30 +223,43 @@ export default function GuideScreen({
           <Pressable
             style={[styles.control, !hasPrev && styles.disabled]}
             disabled={!hasPrev}
-            onPress={() => audio.select(currentIndex - 1, playing)}
+            accessibilityLabel="Предыдущая остановка"
+            accessibilityRole="button"
+            onPress={() => audio.select(previousIndex, active)}
             hitSlop={6}
           >
             <Icon name="prev" size={24} />
           </Pressable>
 
           <Pressable
-            style={styles.control}
+            style={[styles.control, !canSeek && styles.disabled]}
+            accessibilityLabel="Назад на 15 секунд"
+            accessibilityRole="button"
+            disabled={!canSeek}
             onPress={() => audio.seekBy(-15)}
             hitSlop={6}
           >
             <Text style={styles.skipText}>↺15</Text>
           </Pressable>
 
-          <Pressable style={styles.play} onPress={audio.toggle}>
+          <Pressable
+            style={styles.play}
+            accessibilityLabel={active ? 'Пауза' : 'Включить рассказ'}
+            accessibilityRole="button"
+            onPress={audio.toggle}
+          >
             <Icon
-              name={playing ? 'pause' : 'play'}
+              name={active ? 'pause' : 'play'}
               size={28}
               color={colors.onAccent}
             />
           </Pressable>
 
           <Pressable
-            style={styles.control}
+            style={[styles.control, !canSeek && styles.disabled]}
+            accessibilityLabel="Вперёд на 15 секунд"
+            accessibilityRole="button"
+            disabled={!canSeek}
             onPress={() => audio.seekBy(15)}
             hitSlop={6}
           >
@@ -236,7 +269,9 @@ export default function GuideScreen({
           <Pressable
             style={[styles.control, !hasNext && styles.disabled]}
             disabled={!hasNext}
-            onPress={() => audio.select(currentIndex + 1, playing)}
+            accessibilityLabel="Следующая остановка"
+            accessibilityRole="button"
+            onPress={() => audio.select(nextIndex, active)}
             hitSlop={6}
           >
             <Icon name="next" size={24} />
@@ -278,20 +313,20 @@ export default function GuideScreen({
           <>
             <Text style={styles.sectionTitle}>Далее по маршруту</Text>
 
-            {upcoming.map(({ stop, index }) => (
+            {upcoming.map((index) => (
               <Pressable
-                key={stop.id}
+                key={routePoints[index].id}
                 style={styles.row}
                 onPress={() => audio.select(index, true)}
               >
                 <Image
-                  source={stop.image}
+                  source={routePoints[index].image}
                   style={styles.rowImage}
                   contentFit="cover"
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowTitle} numberOfLines={1}>
-                    {stop.name}
+                    {routePoints[index].name}
                   </Text>
                   <Text style={styles.rowSub}>Остановка {index + 1}</Text>
                 </View>
@@ -306,6 +341,10 @@ export default function GuideScreen({
 }
 
 const useStyles = makeStyles((c) => ({
+  recordingNote: {
+    gap: 4,
+    marginBottom: 12,
+  },
   screen: {
     flex: 1,
   },

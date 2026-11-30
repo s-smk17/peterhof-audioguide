@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 
+import { audioStatusLabel } from '../audio/guideAudioState';
 import type { GuideAudio } from '../audio/useGuideAudio';
 import { useScrollContentStyle } from '../components/layout';
 import { Glass, Icon, TopBar } from '../components/ui';
@@ -80,7 +81,9 @@ export default function StopsScreen({
       {shown.map(({ point, index }, shownIndex) => {
         const done = completed.includes(index);
         const current = index === audio.currentIndex;
-        const playingNow = current && audio.playing;
+        const active = current && (audio.playing || audio.status === 'loading');
+        const currentLabel = audio.status === 'ready' || audio.status === 'notice'
+          ? 'ВЫБРАНА' : audioStatusLabel[audio.status];
         const isLast = shownIndex === shown.length - 1;
         const distance =
           position && point.latitude != null && point.longitude != null
@@ -135,20 +138,14 @@ export default function StopsScreen({
                 </Text>
 
                 <Text style={styles.meta}>
-                  {playingNow
-                    ? 'ИГРАЕТ'
-                    : current
-                      ? 'ВЫБРАНА'
-                      : done
-                        ? 'ПРОСЛУШАНО'
-                        : `ОСТАНОВКА ${String(index + 1).padStart(2, '0')}`}
+                  {current ? currentLabel : done ? 'ПРОСЛУШАНО' : `ОСТАНОВКА ${String(index + 1).padStart(2, '0')}`}
                   {distance != null && ` · ${formatDistance(distance)} от вас`}
                 </Text>
               </View>
 
               <View style={[styles.playButton, current && styles.playButtonCurrent]}>
                 <Icon
-                  name={playingNow ? 'pause' : 'play'}
+                  name={active ? 'pause' : 'play'}
                   size={13}
                   color={current ? colors.onAccent : colors.text}
                 />
