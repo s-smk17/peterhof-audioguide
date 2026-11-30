@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from app.data.route import ROUTE_POINTS
+from app.data.route import MAIN_DIRECTION, MAIN_START_INDEX, ROUTE_POINTS, route_stop_number
 from app.data.route_shape import ROUTE_SHAPE
 from app.format import format_distance, format_duration, format_rate, format_time
 from app.geometry import (
@@ -19,7 +19,7 @@ from app.geometry import (
     point_at_along,
     project_on_route,
 )
-from app.demo import BUS_SPEED, DEMO_SPEEDS, MAX_STEP_METERS, tick_seconds
+from app.demo import BUS_SPEED, DEMO_LENGTH, DEMO_SPEEDS, DEMO_START_ALONG, MAX_STEP_METERS, tick_seconds
 from app.settings import TRIP_GAP_MS, Trip, next_trip
 from app.tracking import RouteTracker, TrackingState
 
@@ -29,6 +29,8 @@ def test_route_data():
     assert [p.order for p in ROUTE_POINTS] == list(range(1, 30))
     assert all(p.audio_ru for p in ROUTE_POINTS)
     assert len(ROUTE_SHAPE) > 100
+    assert ROUTE_POINTS[MAIN_START_INDEX].id == "29-prospekt-veteranov"
+    assert route_stop_number(MAIN_START_INDEX, MAIN_DIRECTION) == 1
 
 
 def test_route_length_about_34_km():
@@ -164,7 +166,7 @@ def test_leaving_route_needs_three_fixes_and_return_is_announced():
     r.at(5080)
     assert r.state.status == "on-route"
     # Сначала «снова на маршруте», потом — рассказ о ближайшей остановке
-    assert r.events[-2:] == [("back",), ("stop", 10, 1)]
+    assert r.events[-2:] == [("back",), ("stop", 10, MAIN_DIRECTION)]
 
 
 def test_inaccurate_fix_is_ignored():
@@ -179,7 +181,7 @@ def test_trigger_distance_changes_when_story_starts():
 
     early = Recorder(trigger=250)
     early.at(stop_along - 200, accuracy=5)
-    assert ("stop", 10, 1) in early.events
+    assert ("stop", 10, MAIN_DIRECTION) in early.events
 
     late = Recorder(trigger=50)
     late.at(stop_along - 200, accuracy=5)
@@ -238,14 +240,13 @@ def test_demo_ride_triggers_every_stop_in_order():
     step = BUS_SPEED * speed * tick_seconds(speed)
     along = 0.0
     while True:
-        lat, lon = point_at_along(along)
+        lat, lon = point_at_along(DEMO_START_ALONG - along)
         tracker.handle_location(lat, lon, 5, BUS_SPEED * speed)
-        if along >= ROUTE_LENGTH:
+        if along >= DEMO_LENGTH:
             break
-        along = min(along + step, ROUTE_LENGTH)
+        along = min(along + step, DEMO_LENGTH)
 
-    assert [index for index, _ in reached] == list(range(len(ROUTE_POINTS)))
-    assert all(direction == 1 for _, direction in reached[1:])
+    assert reached == [(index, MAIN_DIRECTION) for index in range(MAIN_START_INDEX, -1, -1)]
 
 
 # --- куда смотреть ---

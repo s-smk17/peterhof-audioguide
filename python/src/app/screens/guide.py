@@ -6,7 +6,7 @@ import flet as ft
 
 from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Progress
-from app.data.route import ROUTE_POINTS
+from app.data.route import ROUTE_POINTS, route_direction_label, route_stop_number
 from app.format import format_rate, format_time, look_hint
 from app.settings import PLAYBACK_RATES, Settings
 from app.theme import use_colors
@@ -135,7 +135,7 @@ def GuideScreen(
                     max_lines=2,
                     style=ft.TextStyle(size=24, weight=ft.FontWeight.W_800, color=colors.text, letter_spacing=-0.5),
                 ),
-                ft.Text(f"Остановка {index + 1} из {len(ROUTE_POINTS)}", size=14, color=colors.muted),
+                ft.Text(f"Остановка {route_stop_number(index, direction)} из {len(ROUTE_POINTS)}", size=14, color=colors.muted),
             ],
             spacing=4,
             expand=True,
@@ -186,7 +186,7 @@ def GuideScreen(
                                         max_lines=1,
                                         overflow=ft.TextOverflow.ELLIPSIS,
                                     ),
-                                    ft.Text(f"Остановка {i + 1}", size=12, color=colors.muted),
+                                    ft.Text(f"Остановка {route_stop_number(i, direction)}", size=12, color=colors.muted),
                                 ],
                                 spacing=2,
                                 expand=True,
@@ -211,7 +211,7 @@ def GuideScreen(
                 [
                     Label(AUDIO_STATUS_LABEL[audio.status], colors.muted, size=10, spacing=1.8, weight=ft.FontWeight.W_800),
                     ft.Text(
-                        "343Э · " + ("Ломоносов → Ветеранов" if direction == 1 else "Ветеранов → Ломоносов"),
+                        "343Э · " + route_direction_label(direction),
                         size=13,
                         weight=ft.FontWeight.W_700,
                         color=colors.text,

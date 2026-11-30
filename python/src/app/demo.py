@@ -6,7 +6,8 @@ from typing import Callable, Optional
 
 import flet as ft
 
-from app.geometry import ROUTE_LENGTH, point_at_along
+from app.data.route import MAIN_START_INDEX
+from app.geometry import ROUTE_LENGTH, STOP_ALONG, point_at_along
 
 BUS_SPEED = 30 / 3.6
 """Скорость автобуса при ×1, м/с (30 км/ч)"""
@@ -14,6 +15,8 @@ MAX_STEP_METERS = 40
 """За одну отметку точка сдвигается не больше чем на столько, м — иначе
 при ×20 можно «перепрыгнуть» остановку"""
 DEMO_SPEEDS = [1, 5, 20]
+DEMO_START_ALONG = STOP_ALONG[MAIN_START_INDEX] or ROUTE_LENGTH
+DEMO_LENGTH = DEMO_START_ALONG - (STOP_ALONG[0] or 0.0)
 
 
 @ft.observable
@@ -30,7 +33,7 @@ class DemoState:
 
     @property
     def finished(self) -> bool:
-        return self.along >= ROUTE_LENGTH
+        return self.along >= DEMO_LENGTH
 
 
 def tick_seconds(speed: int) -> float:
@@ -52,7 +55,7 @@ class DemoRide:
         self._task: Optional[asyncio.Task] = None
 
     def _emit(self) -> None:
-        latitude, longitude = point_at_along(self.state.along)
+        latitude, longitude = point_at_along(DEMO_START_ALONG - self.state.along)
         self._on_point(latitude, longitude, BUS_SPEED * self.state.speed)
 
     async def _run(self) -> None:
@@ -64,7 +67,7 @@ class DemoRide:
                 return
             if state.paused or state.finished:
                 continue
-            state.along = min(state.along + BUS_SPEED * state.speed * step, ROUTE_LENGTH)
+            state.along = min(state.along + BUS_SPEED * state.speed * step, DEMO_LENGTH)
             self._emit()
 
     def restart(self) -> None:

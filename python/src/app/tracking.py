@@ -10,6 +10,7 @@ from typing import Callable, Optional
 
 import flet as ft
 
+from app.data.route import MAIN_DIRECTION
 from app.geometry import find_stop_nearby, project_on_route
 
 ON_ROUTE_METERS = 120
@@ -49,7 +50,7 @@ class TrackingState:
     position: Optional[Position] = None
     along: Optional[float] = None
     """Положение вдоль маршрута, м"""
-    direction: int = 1
+    direction: int = MAIN_DIRECTION
     """1 — к метро «Проспект Ветеранов», −1 — к Ломоносову"""
 
 
@@ -85,7 +86,7 @@ class RouteTracker:
         state.accuracy = None
         state.position = None
         state.along = None
-        state.direction = 1
+        state.direction = MAIN_DIRECTION
 
         self._off_count = 0
         self._last_stop = None

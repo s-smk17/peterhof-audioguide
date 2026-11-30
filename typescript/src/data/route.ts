@@ -44,9 +44,9 @@ export const routePoints: RoutePoint[] = [
     name: "Ломоносов — Вокзал",
     nameEn: "Lomonosov — Railway Station",
     description:
-      "Начальная точка маршрута 343Э. Отсюда начинается путешествие.",
+      "Железнодорожный вокзал Ломоносова на Привокзальной площади.",
     descriptionEn:
-      "The starting point of the 343E route. The journey begins here.",
+      "Lomonosov railway station on Station Square.",
     image: require("../../assets/images/stops/01.jpg"),
     photoCredit: {
       author: "Sergey A. Demidov",
@@ -66,9 +66,9 @@ export const routePoints: RoutePoint[] = [
     name: "Еленинская улица",
     nameEn: "Eleninskaya Street",
     description:
-      "Остановка в центральной части Ломоносова.",
+      "Еленинская улица в исторической части Ломоносова. Её назвали в честь великой княгини Елены Павловны, которая владела Ораниенбаумом. В советское время улица носила другое имя, а в тысяча девятьсот девяносто восьмом году ей вернули историческое название.",
     descriptionEn:
-      "A stop in the central part of Lomonosov.",
+      "Eleninskaya Street, in historic Lomonosov, was named after Grand Duchess Elena Pavlovna, who owned Oranienbaum. It had a different name during the Soviet era and regained its historic name in 1998.",
     image: require("../../assets/images/stops/02.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -110,9 +110,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Победы",
     nameEn: "Pobedy Street",
     description:
-      "Остановка на улице Победы в Ломоносове.",
+      "Улица Победы в Ломоносове входит в число городских названий, связанных с памятью о Великой Отечественной войне. Здесь важно помнить об Ораниенбаумском плацдарме. Он оставался под контролем советских войск в годы блокады, а в январе тысяча девятьсот сорок четвёртого года отсюда началось наступление, которое помогло снять блокаду Ленинграда.",
     descriptionEn:
-      "A stop on Pobedy Street in Lomonosov.",
+      "Pobedy Street is one of Lomonosov’s names commemorating the Second World War. The Oranienbaum Bridgehead held out during the siege, and in January 1944 Soviet troops launched an offensive from here that helped lift the Siege of Leningrad.",
     image: require("../../assets/images/stops/04.jpg"),
     photoCredit: {
       author: "MBH",
@@ -201,9 +201,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Федюнинского, 16",
     nameEn: "Fedyuninskogo Street, 16",
     description:
-      "Остановка на улице Федюнинского.",
+      "Улица Федюнинского, дом шестнадцать. У этой остановки в названии есть номер дома, чтобы отличать её от других остановок на той же улице. Улица носит имя генерала Ивана Федюнинского. В январе тысяча девятьсот сорок четвёртого года его Вторая ударная армия начала наступление с Ораниенбаумского плацдарма.",
     descriptionEn:
-      "A stop on Fedyuninskogo Street.",
+      "Fedyuninskogo Street, number 16. The house number distinguishes this stop from others on the same street. The street honours General Ivan Fedyuninsky, whose Second Shock Army advanced from the Oranienbaum Bridgehead in January 1944.",
     image: require("../../assets/images/stops/08.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -313,9 +313,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Жоры Антоненко",
     nameEn: "Zhory Antonenko Street",
     description:
-      "Улица названа в память о юном разведчике Жоре Антоненко.",
+      "Улица Жоры Антоненко находится в Мартышкине, историческом районе Ломоносова. Её назвали в память о юном разведчике Жоре Антоненко. Между домами восемь и двенадцать сохранилось место бывшей усадьбы Дондуковых-Корсаковых. Усадебные названия здесь соседствуют с памятью о военных годах.",
     descriptionEn:
-      "The street is named in memory of the young scout Zhora Antonenko.",
+      "Zhory Antonenko Street is in Martyshkino, a historic part of Lomonosov. It commemorates the young scout Zhora Antonenko. The grounds of the former Dondukov-Korsakov estate lie between numbers 8 and 12.",
     image: require("../../assets/images/stops/13.jpg"),
     photoCredit: {
       author: "Anastasiya Lvova",
@@ -427,9 +427,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Аврова",
     nameEn: "Avrova Street",
     description:
-      "Отсюда можно дойти до парка «Александрия» и музея «Дворцовая телеграфная станция».",
+      "Улица Аврова в Новом Петергофе. Рядом находятся Императорские конюшни, построенные по проекту Николая Бенуа. Из-за зубчатых башен и готических окон они напоминают замок. От этой остановки можно дойти и до парка Александрия, бывшей летней резиденции семьи Романовых.",
     descriptionEn:
-      "Alexandria Park and the Palace Telegraph Station Museum are within walking distance.",
+      "Avrova Street is in New Peterhof. Nearby are the Imperial Stables, designed by Nikolai Benois. Their crenellated towers and Gothic windows make them look like a castle. Alexandria Park, once a summer residence of the Romanov family, is also within walking distance.",
     image: require("../../assets/images/stops/18.jpg"),
     photoCredit: {
       author: "Никонико962",
@@ -472,9 +472,9 @@ export const routePoints: RoutePoint[] = [
     name: "Кропоткинская улица",
     nameEn: "Kropotkinskaya Street",
     description:
-      "Остановка на Кропоткинской улице.",
+      "Кропоткинская улица находится в Стрельне. Когда-то она называлась Верингской, а в двадцатом веке получила имя Петра Кропоткина, географа и исследователя. Посёлок Стрельна расположен на южном берегу Финского залива. Среди его исторических усадеб — Константиновский дворец.",
     descriptionEn:
-      "A stop on Kropotkinskaya Street.",
+      "Kropotkinskaya Street is in Strelna, on the southern shore of the Gulf of Finland. Once called Veringskaya, the street was renamed after the geographer and explorer Peter Kropotkin in the twentieth century. One of Strelna’s best-known landmarks is Konstantinovsky Palace.",
     image: require("../../assets/images/stops/20.jpg"),
     photoCredit: {
       author: "Дмитрий Cкляренко",
@@ -540,9 +540,9 @@ export const routePoints: RoutePoint[] = [
     name: "Рогачёвский переулок",
     nameEn: "Rogachevsky Lane",
     description:
-      "Остановка в районе Рогачёвского переулка.",
+      "Рогачёвский переулок в Сосновой Поляне получил название в две тысячи втором году по белорусскому городу Рогачёву. В том же районе есть Добрушская и Новобелицкая улицы. Их названия тоже связаны с географией Беларуси, поэтому на карте Петербурга здесь можно найти сразу несколько белорусских топонимов.",
     descriptionEn:
-      "A stop near Rogachevsky Lane.",
+      "Rogachyovsky Lane in Sosnovaya Polyana was named in 2002 after the Belarusian town of Rogachyov. Nearby Dobrushskaya and Novobelitskaya streets also take their names from Belarusian places.",
     image: require("../../assets/images/stops/23.jpg"),
     photoCredit: {
       author: "Anna Esh",
@@ -562,9 +562,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Пионерстроя",
     nameEn: "Pionerstroya Street",
     description:
-      "Остановка на пересечении улицы Пионерстроя и проспекта Ветеранов.",
+      "Улица Пионерстроя. В тысяча девятьсот шестьдесят четвёртом году её назвали улицей Переднего Края. Рядом проходила линия обороны Ленинграда. Семь лет спустя улицу переименовали по просьбе пионеров, и появилось нынешнее название, связанное с движением пионерстроевцев.",
     descriptionEn:
-      "A stop at the intersection of Pionerstroya Street and Veteranov Avenue.",
+      "Pionerstroya Street was named Perednego Kraya in 1964, recalling the nearby Leningrad defence line. Seven years later it was renamed at the request of the Pioneers, after their youth movement.",
     image: require("../../assets/images/stops/24.jpg"),
     photoCredit: {
       author: "Spb.Terminator",
@@ -584,9 +584,9 @@ export const routePoints: RoutePoint[] = [
     name: "Пограничника Гарькавого",
     nameEn: "Pogranichnika Garkavogo",
     description:
-      "Остановка на проспекте Ветеранов у улицы Пограничника Гарькавого.",
+      "Улица Пограничника Гарькавого названа в память об Алексее Гарькавом, офицере пограничных войск. Он погиб осенью тысяча девятьсот сорок первого года у Невской Дубровки. Улицы его имени есть в Петербурге, Светогорске и Невской Дубровке.",
     descriptionEn:
-      "A stop on Veteranov Avenue near Pogranichnika Garkavogo Street.",
+      "Pogranichnika Garkavogo Street honours Alexei Garkavy, a border guard officer who died near Nevskaya Dubrovka in autumn 1941. Streets in Svetogorsk and Nevskaya Dubrovka also bear his name.",
     image: require("../../assets/images/stops/25.jpg"),
     photoCredit: {
       author: "Artyom Svetlov",
@@ -606,9 +606,9 @@ export const routePoints: RoutePoint[] = [
     name: "Авангардная улица",
     nameEn: "Avangardnaya Street",
     description:
-      "Остановка на Авангардной улице.",
+      "Авангардная улица получила своё название в январе тысяча девятьсот шестьдесят четвёртого года. Тогда же на юго-западе города появились проспекты Ветеранов и Народного Ополчения. Эти названия образуют один районный ряд, посвящённый памяти об обороне Ленинграда. Авангардом называют передовую часть войск.",
     descriptionEn:
-      "A stop on Avangardnaya Street.",
+      "Avangardnaya Street was named in January 1964, at the same time as Prospekt Veteranov and Prospekt Narodnogo Opolcheniya. These names in south-western Saint Petersburg commemorate the defence of Leningrad.",
     image: require("../../assets/images/stops/26.jpg"),
     photoCredit: {
       author: "Spb.Terminator",
@@ -628,9 +628,9 @@ export const routePoints: RoutePoint[] = [
     name: "Проспект Маршала Жукова",
     nameEn: "Marshal Zhukov Avenue",
     description:
-      "Остановка на проспекте Маршала Жукова.",
+      "Проспект Маршала Жукова пересекает проспект Ветеранов. Это одна из улиц юго-запада Петербурга, чьи названия напоминают о Великой Отечественной войне. Проспект носит имя Георгия Жукова, который в сентябре тысяча девятьсот сорок первого года командовал Ленинградским фронтом.",
     descriptionEn:
-      "A stop on Marshal Zhukov Avenue.",
+      "Marshal Zhukov Avenue crosses Prospekt Veteranov. Its name is one of several in south-western Saint Petersburg recalling the Second World War. It honours Georgy Zhukov, who commanded the Leningrad Front in September 1941.",
     image: require("../../assets/images/stops/27.jpg"),
     photoCredit: {
       author: "Spb.Terminator",
@@ -650,9 +650,9 @@ export const routePoints: RoutePoint[] = [
     name: "Улица Солдата Корзуна",
     nameEn: "Soldat Korzun Street",
     description:
-      "Остановка на улице Солдата Корзуна.",
+      "Улица Солдата Корзуна названа в честь артиллериста Андрея Корзуна, Героя Советского Союза. Улица проходит рядом с парком Александрино. Здесь жилые кварталы Ульянки граничат с большим зелёным массивом на юго-западе Петербурга.",
     descriptionEn:
-      "A stop on Soldat Korzun Street.",
+      "Soldata Korzuna Street honours the artilleryman Andrei Korzun, a Hero of the Soviet Union. It runs near Alexandrino Park, where the residential blocks of Ulyanka meet a large green space in south-western Saint Petersburg.",
     image: require("../../assets/images/stops/28.jpg"),
     photoCredit: {
       author: "Artyom Svetlov",
@@ -672,9 +672,9 @@ export const routePoints: RoutePoint[] = [
     name: "Метро «Проспект Ветеранов»",
     nameEn: "Prospekt Veteranov Metro",
     description:
-      "Финальная точка маршрута 343Э.",
+      "Метро «Проспект Ветеранов». У станции два вестибюля: один выходит к Дачному проспекту, другой к проспекту Ветеранов. Здесь можно пересесть с Кировско-Выборгской линии метро на автобус триста сорок три э, который связывает юго-запад Петербурга с Петергофом и Ломоносовом.",
     descriptionEn:
-      "The final point of the 343E route.",
+      "Prospekt Veteranov has two station entrances, one at Dachny Prospekt and the other at Prospekt Veteranov. Here passengers can transfer from the Kirovsko-Vyborgskaya metro line to bus 343E for Peterhof and Lomonosov.",
     image: require("../../assets/images/stops/29.jpg"),
     photoCredit: {
       author: "Artyom Svetlov",
@@ -688,5 +688,16 @@ export const routePoints: RoutePoint[] = [
     audioEn: null,
   },
 ];
+
+export const MAIN_DIRECTION = -1;
+export const MAIN_START_INDEX = routePoints.length - 1;
+
+export function routeStopNumber(index: number, direction: 1 | -1) {
+  return direction === -1 ? routePoints.length - index : index + 1;
+}
+
+export function routeDirectionLabel(direction: 1 | -1) {
+  return direction === -1 ? 'Метро «Проспект Ветеранов» → Ломоносов' : 'Ломоносов → метро «Проспект Ветеранов»';
+}
 
 export default routePoints;

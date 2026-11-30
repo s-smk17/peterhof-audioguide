@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { setAudioModeAsync, useAudioPlayer, type AudioStatus as ExpoAudioStatus } from 'expo-audio';
 
-import { routePoints } from '../data/route';
+import { MAIN_START_INDEX, routePoints } from '../data/route';
 import type { AudioStatus } from './guideAudioState';
 import { GuidePlayback } from './guidePlayback';
 
@@ -29,20 +29,20 @@ function nearEnd(status: ExpoAudioStatus) {
 }
 
 export function useGuideAudio(playbackRate: number): GuideAudio {
-  const player = useAudioPlayer(routePoints[0].audioRu, {
+  const player = useAudioPlayer(routePoints[MAIN_START_INDEX].audioRu, {
     updateInterval: 250,
     keepAudioSessionActive: true,
   });
   const notice = useAudioPlayer(null, { keepAudioSessionActive: true });
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(MAIN_START_INDEX);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [started, setStarted] = useState(false);
   const [status, setStatus] = useState<AudioStatus>('ready');
   const [shortAnnouncement, setShortAnnouncement] = useState(false);
   const storyStatus = useRef<AudioStatus>('ready');
-  const loadedIndex = useRef(0);
-  const loadedSource = useRef(routePoints[0].audioRu);
+  const loadedIndex = useRef(MAIN_START_INDEX);
+  const loadedSource = useRef(routePoints[MAIN_START_INDEX].audioRu);
   const noticeSource = useRef<number | null>(null);
   const mainRevision = useRef(0);
   const noticeRevision = useRef(0);
@@ -132,7 +132,7 @@ export function useGuideAudio(playbackRate: number): GuideAudio {
         notice.pause();
         setStatus(storyStatus.current);
       },
-    });
+    }, MAIN_START_INDEX);
     return controller;
   });
 

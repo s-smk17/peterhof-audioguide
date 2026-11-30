@@ -6,7 +6,7 @@ import flet as ft
 
 from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Navigation
-from app.data.route import ROUTE_POINTS
+from app.data.route import ROUTE_POINTS, route_direction_label
 from app.format import format_distance, format_duration, format_time
 from app.theme import use_colors
 from app.tracking import TrackingState
@@ -59,7 +59,7 @@ def NavigationInfo(tracking: TrackingState, navigation: Navigation, walk_route: 
 
     return box(
         "МАРШРУТ 343Э",
-        "Ломоносов → «Проспект Ветеранов»",
+        route_direction_label(tracking.direction),
         f"{len(ROUTE_POINTS)} точек · 34 км",
     )
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { pointAtAlong, ROUTE_LENGTH } from './routeGeometry';
+import { MAIN_START_INDEX } from '../data/route';
+import { pointAtAlong, ROUTE_LENGTH, STOP_ALONG } from './routeGeometry';
 
 export type DemoSpeed = 1 | 5 | 20;
 
@@ -9,6 +10,8 @@ export const BUS_SPEED = 30 / 3.6;
 /** За одну отметку точка сдвигается не больше чем на столько, м — иначе
  * при ×20 можно «перепрыгнуть» остановку */
 const MAX_STEP_METERS = 40;
+const DEMO_START_ALONG = STOP_ALONG[MAIN_START_INDEX] ?? ROUTE_LENGTH;
+export const DEMO_LENGTH = DEMO_START_ALONG - (STOP_ALONG[0] ?? 0);
 
 export type DemoPoint = {
   latitude: number;
@@ -46,11 +49,11 @@ export function useDemoRide(
   const onPointRef = useRef(onPoint);
   onPointRef.current = onPoint;
 
-  const finished = along >= ROUTE_LENGTH;
+  const finished = along >= DEMO_LENGTH;
 
   const emit = useCallback(
     (value: number) => {
-      const { latitude, longitude } = pointAtAlong(value);
+      const { latitude, longitude } = pointAtAlong(DEMO_START_ALONG - value);
       onPointRef.current({ latitude, longitude, speed: BUS_SPEED * speed });
     },
     [speed]
@@ -85,7 +88,7 @@ export function useDemoRide(
     const timer = setInterval(() => {
       const next = Math.min(
         alongRef.current + (metersPerSecond * tickMs) / 1000,
-        ROUTE_LENGTH
+        DEMO_LENGTH
       );
       alongRef.current = next;
       setAlong(next);

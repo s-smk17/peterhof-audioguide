@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { routePoints } from '../data/route';
+import { routeDirectionLabel, routePoints } from '../data/route';
 import type { Navigation } from '../location/useNavigation';
 import type { RouteTrackingState } from '../location/useRouteTracking';
 import { makeStyles, useTheme } from '../theme';
@@ -67,7 +67,7 @@ export default function NavigationInfo({
   return (
     <View style={styles.box}>
       <Text style={styles.label}>МАРШРУТ 343Э</Text>
-      <Text style={styles.title}>Ломоносов → «Проспект Ветеранов»</Text>
+      <Text style={styles.title}>{routeDirectionLabel(tracking.direction)}</Text>
       <Text style={styles.meta}>{routePoints.length} точек · 34 км</Text>
     </View>
   );

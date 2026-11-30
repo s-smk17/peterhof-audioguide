@@ -8,7 +8,7 @@ type PlaybackOutput = {
 };
 
 export class GuidePlayback {
-  index = 0;
+  index: number;
   wantsStory = false;
   noticeActive = false;
   private waitingForRoute = false;
@@ -17,8 +17,9 @@ export class GuidePlayback {
 
   private readonly output: PlaybackOutput;
 
-  constructor(output: PlaybackOutput) {
+  constructor(output: PlaybackOutput, initialIndex = 0) {
     this.output = output;
+    this.index = initialIndex;
   }
 
   get storyActive() {

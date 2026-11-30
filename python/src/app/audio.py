@@ -8,7 +8,7 @@ from typing import Literal
 import flet as ft
 import flet_audio as fta
 
-from app.data.route import ROUTE_POINTS
+from app.data.route import MAIN_DIRECTION, MAIN_START_INDEX, ROUTE_POINTS
 
 OFF_ROUTE_AUDIO = "audio/off-route.mp3"
 BACK_ON_ROUTE_AUDIO = "audio/back-on-route.mp3"
@@ -31,7 +31,7 @@ AUDIO_STATUS_LABEL: dict[PlaybackStatus, str] = {
 class AudioState:
     """То, что видно на экране."""
 
-    current_index: int = 0
+    current_index: int = MAIN_START_INDEX
     current_time: float = 0.0
     duration: float = 0.0
     started: bool = False
@@ -59,7 +59,7 @@ class GuideAudio:
         self._notice_loaded = asyncio.Event()
 
         self._main = fta.Audio(
-            src=ROUTE_POINTS[0].audio_ru,
+            src=ROUTE_POINTS[state.current_index].audio_ru,
             release_mode=fta.ReleaseMode.STOP,
             on_loaded=self._handle_story_loaded,
             on_state_change=self._handle_state,
@@ -265,7 +265,7 @@ class GuideAudio:
             except (RuntimeError, TimeoutError):
                 self._show_command_error()
 
-    async def arrive_at(self, index: int, auto_play: bool, direction: int = 1) -> None:
+    async def arrive_at(self, index: int, auto_play: bool, direction: int = MAIN_DIRECTION) -> None:
         async with self._lock:
             if not 0 <= index < len(ROUTE_POINTS):
                 return

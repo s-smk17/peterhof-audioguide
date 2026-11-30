@@ -15,7 +15,7 @@ import { audioStatusLabel } from '../audio/guideAudioState';
 import type { GuideAudio } from '../audio/useGuideAudio';
 import { useScrollContentStyle } from '../components/layout';
 import { Icon, LookBadge } from '../components/ui';
-import { routePoints } from '../data/route';
+import { routeDirectionLabel, routePoints, routeStopNumber } from '../data/route';
 import { useSettings, type PlaybackRate } from '../settings';
 import { makeStyles, useTheme } from '../theme';
 import { formatTime, lookHint } from '../utils/format';
@@ -163,7 +163,7 @@ export default function GuideScreen({
         <View style={styles.header}>
           <Text style={styles.headerSmall} accessibilityLiveRegion="polite">{audioStatusLabel[status]}</Text>
           <Text style={styles.headerTitle}>
-            343Э · {direction === 1 ? 'Ломоносов → Ветеранов' : 'Ветеранов → Ломоносов'}
+            343Э · {routeDirectionLabel(direction)}
           </Text>
         </View>
 
@@ -182,7 +182,7 @@ export default function GuideScreen({
               {point.name}
             </Text>
             <Text style={styles.subtitle}>
-              Остановка {currentIndex + 1} из {routePoints.length}
+              Остановка {routeStopNumber(currentIndex, direction)} из {routePoints.length}
             </Text>
           </View>
 
@@ -328,7 +328,7 @@ export default function GuideScreen({
                   <Text style={styles.rowTitle} numberOfLines={1}>
                     {routePoints[index].name}
                   </Text>
-                  <Text style={styles.rowSub}>Остановка {index + 1}</Text>
+                  <Text style={styles.rowSub}>Остановка {routeStopNumber(index, direction)}</Text>
                 </View>
                 <Icon name="play" size={14} color={colors.muted} />
               </Pressable>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 
-import { routePoints } from '../data/route';
+import { MAIN_START_INDEX, routePoints } from '../data/route';
 import type { AudioStatus } from './guideAudioState';
 import { GuidePlayback } from './guidePlayback';
 import type { GuideAudio } from './useGuideAudio';
@@ -24,7 +24,7 @@ function createAudio() {
 export function useGuideAudio(playbackRate: number): GuideAudio {
   const [main] = useState(createAudio);
   const [notice] = useState(createAudio);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(MAIN_START_INDEX);
   const [status, setStatus] = useState<AudioStatus>('ready');
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -112,12 +112,12 @@ export function useGuideAudio(playbackRate: number): GuideAudio {
         notice.muted = false;
         setStatus(storyStatus.current);
       },
-    });
+    }, MAIN_START_INDEX);
     return controller;
   });
 
   useEffect(() => {
-    const first = uriOf(routePoints[0]?.audioRu);
+    const first = uriOf(routePoints[MAIN_START_INDEX].audioRu);
     if (first && !main.src) main.src = first;
 
     const onPlaying = () => {

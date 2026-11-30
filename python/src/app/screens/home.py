@@ -6,9 +6,8 @@ import flet as ft
 
 from app.audio import AudioState
 from app.controller import Navigation, Progress, WalkState
-from app.data.route import ROUTE_POINTS
-from app.demo import DemoState
-from app.geometry import ROUTE_LENGTH
+from app.data.route import ROUTE_POINTS, route_stop_number
+from app.demo import DEMO_LENGTH, DemoState
 from app.format import format_distance, look_hint
 from app.theme import Palette, use_colors
 from app.tracking import TrackingState
@@ -122,7 +121,7 @@ def HomeScreen(
                 [
                     Label(f"ДЕМО · {state.upper()}", colors.warn, size=11),
                     ft.Text(
-                        f"Не настоящая поездка · {format_distance(demo.along)} из {format_distance(ROUTE_LENGTH)}",
+                        f"Не настоящая поездка · {format_distance(demo.along)} из {format_distance(DEMO_LENGTH)}",
                         size=12,
                         color=colors.muted,
                     ),
@@ -182,7 +181,7 @@ def HomeScreen(
                     content=ft.Column(
                         [
                             Label(
-                                f"ТОЧКА {audio.current_index + 1} · {'ИГРАЕТ' if audio.playing else 'АУДИОГИД'}",
+                                f"ТОЧКА {route_stop_number(audio.current_index, tracking.direction)} · {'ИГРАЕТ' if audio.playing else 'АУДИОГИД'}",
                                 HERO_ACCENT,
                                 size=10,
                                 spacing=1.8,

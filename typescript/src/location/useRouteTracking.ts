@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { LocationObject } from 'expo-location';
 
+import { MAIN_DIRECTION } from '../data/route';
 import { projectOnRoute, STOP_ALONG } from './routeGeometry';
 import {
   startTracking,
@@ -84,7 +85,7 @@ const INITIAL: RouteTrackingState = {
   accuracy: null,
   position: null,
   along: null,
-  direction: 1,
+  direction: MAIN_DIRECTION,
 };
 
 /**
@@ -102,7 +103,7 @@ export function useRouteTracking(handlers: Handlers, demoSession: number | null 
   const statusRef = useRef<RouteStatus>('searching');
   const offCountRef = useRef(0);
   const lastStopRef = useRef<number | null>(null);
-  const directionRef = useRef<1 | -1>(1);
+  const directionRef = useRef<1 | -1>(MAIN_DIRECTION);
   const directionAnchorRef = useRef<number | null>(null);
   // Объявляли «вы не на маршруте» — тогда при возврате скажем «снова на маршруте»
   const announcedLeftRef = useRef(false);
@@ -266,7 +267,7 @@ export function useRouteTracking(handlers: Handlers, demoSession: number | null 
     statusRef.current = 'searching';
     offCountRef.current = 0;
     lastStopRef.current = null;
-    directionRef.current = 1;
+    directionRef.current = MAIN_DIRECTION;
     directionAnchorRef.current = null;
     announcedLeftRef.current = false;
     demoRef.current = demoSession != null;

@@ -6,7 +6,7 @@ import flet as ft
 
 from app.audio import AUDIO_STATUS_LABEL, AudioState
 from app.controller import Progress
-from app.data.route import ROUTE_POINTS
+from app.data.route import ROUTE_POINTS, route_direction_label, route_stop_number
 from app.format import format_distance, matches_search
 from app.geometry import distance_in_meters
 from app.theme import use_colors
@@ -28,7 +28,9 @@ def StopsScreen(
     position = tracking.position
     total = len(ROUTE_POINTS)
     query, set_query = ft.use_state("")
-    shown = [(index, point) for index, point in enumerate(ROUTE_POINTS) if matches_search(point.name, query)]
+    direction = tracking.direction
+    indices = range(total) if direction == 1 else range(total - 1, -1, -1)
+    shown = [(index, ROUTE_POINTS[index]) for index in indices if matches_search(ROUTE_POINTS[index].name, query)]
 
     search = ft.Container(
         height=46,
@@ -74,7 +76,7 @@ def StopsScreen(
                 ft.Column(
                     [
                         ft.Text("343Э", size=32, weight=ft.FontWeight.W_900, color=colors.text),
-                        ft.Text("Ломоносов → метро «Проспект Ветеранов»", size=12, color=colors.muted),
+                        ft.Text(route_direction_label(direction), size=12, color=colors.muted),
                     ],
                     spacing=2,
                     expand=True,
@@ -96,6 +98,7 @@ def StopsScreen(
 
     rows: list[ft.Control] = []
     for shown_index, (index, point) in enumerate(shown):
+        number = route_stop_number(index, direction)
         done = index in completed
         current = index == audio.current_index
         active = current and (audio.playing or audio.status == "loading")
@@ -112,7 +115,7 @@ def StopsScreen(
         elif done:
             meta = "ПРОСЛУШАНО"
         else:
-            meta = f"ОСТАНОВКА {index + 1:02d}"
+            meta = f"ОСТАНОВКА {number:02d}"
         if distance is not None:
             meta += f" · {format_distance(distance)} от вас"
 
@@ -128,7 +131,7 @@ def StopsScreen(
                 ft.Text("✓", size=13, weight=ft.FontWeight.W_900, color="#FFFFFF")
                 if done and not current
                 else ft.Text(
-                    str(index + 1),
+                    str(number),
                     size=10,
                     weight=ft.FontWeight.W_800,
                     color=colors.on_accent if current else colors.text,

@@ -6,7 +6,7 @@ import { audioStatusLabel } from '../audio/guideAudioState';
 import type { GuideAudio } from '../audio/useGuideAudio';
 import { useScrollContentStyle } from '../components/layout';
 import { Glass, Icon, TopBar } from '../components/ui';
-import { routePoints } from '../data/route';
+import { routeDirectionLabel, routePoints, routeStopNumber } from '../data/route';
 import { distanceInMeters } from '../location/routeGeometry';
 import type { RouteTrackingState } from '../location/useRouteTracking';
 import { makeStyles, useTheme } from '../theme';
@@ -24,12 +24,12 @@ export default function StopsScreen({
   const colors = useTheme();
   const styles = useStyles();
   const contentStyle = useScrollContentStyle();
-  const { position } = tracking;
+  const { direction, position } = tracking;
   const [query, setQuery] = useState('');
 
-  const shown = routePoints
-    .map((point, index) => ({ point, index }))
-    .filter(({ point }) => matchesSearch(point.name, query));
+  const ordered = routePoints.map((point, index) => ({ point, index }));
+  if (direction === -1) ordered.reverse();
+  const shown = ordered.filter(({ point }) => matchesSearch(point.name, query));
 
   return (
     <ScrollView
@@ -45,7 +45,7 @@ export default function StopsScreen({
         <View>
           <Text style={styles.headerTitle}>343Э</Text>
           <Text style={styles.headerSubtitle}>
-            Ломоносов → метро «Проспект Ветеранов»
+            {routeDirectionLabel(direction)}
           </Text>
         </View>
 
@@ -79,6 +79,7 @@ export default function StopsScreen({
       )}
 
       {shown.map(({ point, index }, shownIndex) => {
+        const number = routeStopNumber(index, direction);
         const done = completed.includes(index);
         const current = index === audio.currentIndex;
         const active = current && (audio.playing || audio.status === 'loading');
@@ -115,7 +116,7 @@ export default function StopsScreen({
                   <Text style={styles.check}>✓</Text>
                 ) : (
                   <Text style={[styles.dotNumber, current && styles.dotNumberCurrent]}>
-                    {index + 1}
+                    {number}
                   </Text>
                 )}
               </View>
@@ -138,7 +139,7 @@ export default function StopsScreen({
                 </Text>
 
                 <Text style={styles.meta}>
-                  {current ? currentLabel : done ? 'ПРОСЛУШАНО' : `ОСТАНОВКА ${String(index + 1).padStart(2, '0')}`}
+                  {current ? currentLabel : done ? 'ПРОСЛУШАНО' : `ОСТАНОВКА ${String(number).padStart(2, '0')}`}
                   {distance != null && ` · ${formatDistance(distance)} от вас`}
                 </Text>
               </View>
